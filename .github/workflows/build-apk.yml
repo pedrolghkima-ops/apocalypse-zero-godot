@@ -49,6 +49,8 @@ jobs:
           keytool -genkeypair -v -keystore debug.keystore -storepass android \
             -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
             -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          keytool -list -v -keystore debug.keystore -storepass android \
+            -alias androiddebugkey >/dev/null
 
       - name: Configurar el editor de Godot
         run: |
@@ -87,6 +89,11 @@ jobs:
           mkdir -p build
           export GODOT_ANDROID_SDK_PATH="$ANDROID_HOME"
           export GODOT_JAVA_SDK_PATH="$JAVA_HOME"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          test -x "$JAVA_HOME/bin/java"
+          test -f "$GITHUB_WORKSPACE/debug.keystore"
+          "$JAVA_HOME/bin/java" -version
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" --version
           "$ANDROID_HOME/platform-tools/adb" start-server
           ./Godot_v4.3-stable_linux.x86_64 --headless --verbose --export-debug "Android" build/app-debug.apk
 
