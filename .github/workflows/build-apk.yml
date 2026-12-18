@@ -54,7 +54,7 @@ jobs:
         run: |
           mkdir -p ~/.config/godot
           sed -i 's/package\/signed=true/package\/signed=false/' export_presets.cfg
-          cat > ~/.config/godot/editor_settings-4.3.tres <<EOF
+          cat > ~/.config/godot/editor_settings-4.tres <<EOF
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
