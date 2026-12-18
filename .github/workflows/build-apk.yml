@@ -43,6 +43,7 @@ jobs:
           mv tpl/templates/* ~/.local/share/godot/export_templates/4.3.stable/
           test -f ~/.local/share/godot/export_templates/4.3.stable/android_debug.apk
           test -f ~/.local/share/godot/export_templates/4.3.stable/android_release.apk
+          test -f ~/.local/share/godot/export_templates/4.3.stable/android_source.zip
 
       - name: Crear llave de depuración
         run: |
@@ -56,6 +57,7 @@ jobs:
         run: |
           mkdir -p ~/.config/godot
           sed -i 's/package\/signed=true/package\/signed=false/' export_presets.cfg
+          sed -i 's|gradle_build/use_gradle_build=false|gradle_build/use_gradle_build=true|' export_presets.cfg
           cat > ~/.config/godot/editor_settings-4.tres <<EOF
           [gd_resource type="EditorSettings" format=3]
 
@@ -75,6 +77,7 @@ jobs:
               print "keystore/debug=\"" workspace "/debug.keystore\""
               print "keystore/debug_user=\"androiddebugkey\""
               print "keystore/debug_password=\"android\""
+              print "gradle_build/android_source_template=\"" ENVIRON["HOME"] "/.local/share/godot/export_templates/4.3.stable/android_source.zip\""
               next
             }
             { print }
