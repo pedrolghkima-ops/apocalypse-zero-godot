@@ -79,7 +79,7 @@ jobs:
           ' export_presets.cfg > export_presets.cfg.tmp
           mv export_presets.cfg.tmp export_presets.cfg
 
-          cat ~/.config/godot/editor_settings-4.3.tres
+          cat ~/.config/godot/editor_settings-4.tres
           grep -A 12 '^\[preset\.0\.options\]' export_presets.cfg
 
       - name: Exportar APK
