@@ -22,6 +22,9 @@ jobs:
           printf 'y\n%.0s' $(seq 1 50) | "$SDKM" --licenses >/dev/null || true
           "$SDKM" "platforms;android-33" "platforms;android-34" "build-tools;33.0.2" "build-tools;34.0.0"
 
+          test -f "$ANDROID_HOME/platforms/android-34/android.jar"
+          test -d "$ANDROID_HOME/build-tools/34.0.0"
+
       - name: Descargar Godot y plantillas
         run: |
           curl -L -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
@@ -51,11 +54,27 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
+
+          awk -v workspace="$GITHUB_WORKSPACE" '
+            /^\[preset\.0\.options\]$/ {
+              print
+              print "keystore/debug=\"" workspace "/debug.keystore\""
+              print "keystore/debug_user=\"androiddebugkey\""
+              print "keystore/debug_password=\"android\""
+              next
+            }
+            { print }
+          ' export_presets.cfg > export_presets.cfg.tmp
+          mv export_presets.cfg.tmp export_presets.cfg
+
           cat ~/.config/godot/editor_settings-4.3.tres
+          grep -A 12 '^\[preset\.0\.options\]' export_presets.cfg
 
       - name: Exportar APK
         run: |
           mkdir -p build
+          export GODOT_ANDROID_SDK_PATH="$ANDROID_HOME"
+          export GODOT_JAVA_SDK_PATH="$JAVA_HOME"
           ./Godot_v4.3-stable_linux.x86_64 --headless --verbose --export-debug "Android" build/app-debug.apk
 
       - uses: actions/upload-artifact@v4
