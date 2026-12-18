@@ -20,10 +20,17 @@ jobs:
           SDKM=$(find "$ANDROID_HOME" -path "*bin/sdkmanager" | head -1)
           echo "sdkmanager encontrado en: $SDKM"
           printf 'y\n%.0s' $(seq 1 50) | "$SDKM" --licenses >/dev/null || true
-          "$SDKM" "platforms;android-33" "platforms;android-34" "build-tools;33.0.2" "build-tools;34.0.0"
+          "$SDKM" "platforms;android-33" "platforms;android-34" \
+            "build-tools;33.0.2" "build-tools;34.0.0" \
+            "platform-tools" "ndk;23.2.8568313"
 
           test -f "$ANDROID_HOME/platforms/android-34/android.jar"
           test -d "$ANDROID_HOME/build-tools/34.0.0"
+          test -d "$ANDROID_HOME/ndk/23.2.8568313"
+          test -f "$ANDROID_HOME/platform-tools/adb"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_SDK_PATH=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "GODOT_JAVA_SDK_PATH=$JAVA_HOME" >> "$GITHUB_ENV"
 
       - name: Descargar Godot y plantillas
         run: |
@@ -34,6 +41,8 @@ jobs:
           mkdir -p ~/.local/share/godot/export_templates/4.3.stable
           unzip -q templates.tpz -d tpl
           mv tpl/templates/* ~/.local/share/godot/export_templates/4.3.stable/
+          test -f ~/.local/share/godot/export_templates/4.3.stable/android_debug.apk
+          test -f ~/.local/share/godot/export_templates/4.3.stable/android_release.apk
 
       - name: Crear llave de depuración
         run: |
@@ -51,6 +60,8 @@ jobs:
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/ndk_path = "$ANDROID_HOME/ndk/23.2.8568313"
+          export/android/adb_path = "$ANDROID_HOME/platform-tools/adb"
           export/android/debug_keystore = "$GITHUB_WORKSPACE/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
@@ -76,6 +87,7 @@ jobs:
           mkdir -p build
           export GODOT_ANDROID_SDK_PATH="$ANDROID_HOME"
           export GODOT_JAVA_SDK_PATH="$JAVA_HOME"
+          "$ANDROID_HOME/platform-tools/adb" start-server
           ./Godot_v4.3-stable_linux.x86_64 --headless --verbose --export-debug "Android" build/app-debug.apk
 
       - uses: actions/upload-artifact@v4
