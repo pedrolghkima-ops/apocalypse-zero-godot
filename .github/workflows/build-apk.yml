@@ -58,6 +58,7 @@ jobs:
           mkdir -p ~/.config/godot
           sed -i 's/package\/signed=true/package\/signed=false/' export_presets.cfg
           sed -i 's|gradle_build/use_gradle_build=false|gradle_build/use_gradle_build=true|' export_presets.cfg
+          sed -i 's|gradle_build/gradle_build_directory=""|gradle_build/gradle_build_directory="res://android"|' export_presets.cfg
           cat > ~/.config/godot/editor_settings-4.tres <<EOF
           [gd_resource type="EditorSettings" format=3]
 
